@@ -1,0 +1,19 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# 課程提供的影像函式庫，不上傳
+iImage_x64.dll
+iImage_x64.cs
+iType.cs
+iVision_x64.cs
+iVisionErr.cs
+
+# 測試影像與輸出
+*.bmp
+*.tif
+*.png
+*.jpg
+*.pdf
