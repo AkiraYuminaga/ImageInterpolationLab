@@ -1,55 +1,55 @@
 # Image Interpolation Lab
 
-以 C# WinForms 實作的灰階影像處理工具，**所有影像演算法都是自己寫的**，沒有使用任何影像處理套件。重點是比較三種插值法在影像縮放與旋轉上的差異。
+A grayscale image processing tool built with C# WinForms. **Every image algorithm is written by hand**; no image processing library is used. The focus is comparing three interpolation methods for image zoom and rotation.
 
-## 功能
+## Features
 
-| 功能 | 說明 |
+| Feature | Description |
 |---|---|
-| 二值化（Threshold） | 依門檻值把每個像素設成 0 或 255 |
-| 灰階層級縮減（Levels） | 把 256 階灰階量化成指定的層級數 |
-| 縮放（Zoom） | 依倍率放大或縮小，可選最近鄰、雙線性、雙三次插值 |
-| 旋轉（Rotate） | 以影像中心旋轉指定角度，可選最近鄰、雙線性、雙三次插值 |
+| Threshold | Sets each pixel to 0 or 255 based on a threshold value |
+| Levels | Quantizes the 256 gray levels into a given number of levels |
+| Zoom | Scales the image up or down by a factor, using nearest-neighbor, bilinear or bicubic interpolation |
+| Rotate | Rotates the image about its center by a given angle, using nearest-neighbor, bilinear or bicubic interpolation |
 
-## 插值法
+## Interpolation
 
-縮放與旋轉都用**反向映射**：對輸出影像的每個像素，反推它在原圖的座標，再用周圍像素插值。
+Zoom and rotation both use **inverse mapping**: for each pixel of the output image, compute its coordinates in the source image, then interpolate from the surrounding pixels.
 
-| 方法 | 取樣範圍 | 權重 |
+| Method | Neighborhood | Weights |
 |---|---|---|
-| 最近鄰（Nearest Neighbor） | 1 點 | 四捨五入取最近的像素 |
-| 雙線性（Bilinear） | 2×2 | `w(x) = 1 − |x|`，x、y 兩方向相乘 |
-| 雙三次（Bicubic） | 4×4 | Keys 三次卷積核心，a = −0.5 |
+| Nearest neighbor | 1 pixel | Rounds to the nearest pixel |
+| Bilinear | 2×2 | `w(x) = 1 − \|x\|`, product of the x and y weights |
+| Bicubic | 4×4 | Keys cubic convolution kernel, a = −0.5 |
 
-邊界處理：超出原圖的鄰點不計入，再除以實際使用的權重總和，避免邊緣變暗；旋轉後落在原圖外的區域填黑色。
+Border handling: neighbors that fall outside the source image are skipped, and the result is divided by the sum of the weights actually used, so edges do not darken. After rotation, areas that map outside the source image are filled with black.
 
-## 檔案結構
+## Project structure
 
 ```
 ImageInterpolationLab/
 ├─ ImageInterpolationLab.slnx
 ├─ ImageInterpolationLab/
-│  ├─ Form1.cs            ← 全部影像演算法
-│  ├─ Form1.Designer.cs   ← 介面配置
+│  ├─ Form1.cs            ← all image algorithms
+│  ├─ Form1.Designer.cs   ← UI layout
 │  └─ Program.cs
 └─ tools/
-   └─ to_gray8.py         ← 把任意圖片轉成 8 位元灰階 BMP（使用 Pillow，只用於準備測試圖）
+   └─ to_gray8.py         ← converts any image to an 8-bit grayscale BMP (uses Pillow; only for preparing test images)
 ```
 
-## 建置
+## Build
 
-需求：Windows、Visual Studio（.NET Framework 4.7.2、x64）。
+Requirements: Windows and Visual Studio (.NET Framework 4.7.2, x64).
 
-影像的讀取、儲存與顯示使用課程提供的 iImage 函式庫，**不隨本 repo 發佈**。編譯前請把以下檔案放到 `ImageInterpolationLab/`，並把 `iImage_x64.dll` 放到執行檔旁：
+Reading, saving and displaying images use the iImage library provided by the course, which is **not included in this repository**. Before building, put these files in `ImageInterpolationLab/`, and put `iImage_x64.dll` next to the executable:
 
 ```
 iImage_x64.cs   iType.cs   iVision_x64.cs   iVisionErr.cs   iImage_x64.dll
 ```
 
-接著開啟 `ImageInterpolationLab.slnx`，平台選 x64，按 F5。
+Then open `ImageInterpolationLab.slnx`, select the x64 platform, and press F5.
 
-## 使用方式
+## Usage
 
-1. **LoadImage** 讀入 8 位元灰階 BMP 或 TIFF（彩色圖可先用 `python tools/to_gray8.py <圖片>` 轉換）。
-2. 在文字框輸入門檻、層級數、縮放倍率或旋轉角度，按對應的按鈕。
-3. **SaveImage** 儲存結果。
+1. Click **LoadImage** to open an 8-bit grayscale BMP or TIFF. Convert a color image first with `python tools/to_gray8.py <image>`.
+2. Enter a threshold, number of levels, zoom factor or rotation angle in the text box, then click the matching button.
+3. Click **SaveImage** to save the result.
